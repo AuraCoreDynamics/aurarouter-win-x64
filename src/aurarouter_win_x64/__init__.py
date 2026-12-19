@@ -1,39 +1,22 @@
-\"\"\"AuraRouter Windows x64 Backend Package\"\"\"
+"""AuraRouter Windows x64 Backend Package."""
 
-import os
-import sys
-import platform
+from __future__ import annotations
+
 from pathlib import Path
-from .logging import get_logger
 
-logger = get_logger()
+from aurarouter.backend_runtime import (
+    get_backend_bin_dir,
+    setup_backend_runtime_environment,
+)
+
+PACKAGE_NAME = "aurarouter-win-x64"
+
 
 def get_bin_dir() -> Path:
-    \"\"\"Return the absolute path to the bundled binaries directory for the current platform.\"\"\"
-    machine = platform.machine().lower()
-    
-    if sys.platform == \"win32\" and machine in (\"amd64\", \"x86_64\"):
-        plat = \"win-x64\"
-    elif sys.platform == \"linux\" and machine == \"x86_64\":
-        plat = \"linux-x64\"
-    elif sys.platform == \"darwin\" and machine in (\"x86_64\", \"arm64\"):
-        plat = \"macos-x64\"
-    else:
-        raise RuntimeError(f\"Unsupported platform for this backend package: {sys.platform}/{machine}\")
-        
-    return Path(__file__).parent / \"bin\" / plat
+    """Return the absolute path to the bundled binaries directory for the current platform."""
+    return get_backend_bin_dir(__file__, PACKAGE_NAME)
 
-def setup_runtime_environment():
-    \"\"\"Configure the environment (like PATH/DLL search paths) to ensure binaries can load their dependencies.\"\"\"
-    try:
-        bin_dir = get_bin_dir()
-        if sys.platform == \"win32\" and hasattr(os, \"add_dll_directory\"):
-            # Ensure sibling DLLs (like cudart, cublas) are discoverable on Windows
-            logger.debug(f\"Adding DLL directory: {bin_dir}\")
-            os.add_dll_directory(str(bin_dir))
-        
-        # Add to PATH as a fallback for subprocesses
-        logger.debug(f\"Prepending to PATH: {bin_dir}\")
-        os.environ[\"PATH\"] = str(bin_dir) + os.pathsep + os.environ.get(\"PATH\", \"\")
-    except Exception as e:
-        logger.error(f\"Failed to setup runtime environment: {e}\")
+
+def setup_runtime_environment() -> None:
+    """Configure runtime library and PATH search paths for this backend."""
+    setup_backend_runtime_environment(get_bin_dir())
