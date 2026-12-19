@@ -1,0 +1,39 @@
+{% set name = "aurarouter-win-x64" %}
+{% set version = "0.5.13171" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  path: ..
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+
+requirements:
+  host:
+    - python >=3.12
+    - pip
+    - setuptools >=61.0
+    - wheel
+  run:
+    - python >=3.12
+
+test:
+  imports:
+    - aurarouter_win_x64
+
+about:
+  home: https://auracoredynamics.com/
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: Windows CPU backend for AuraRouter
+
+extra:
+  recipe-maintainers:
+    - auracoredynamics
+
