@@ -4,11 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aurarouter-win-x64"
-version = "0.5.81891"
+version = "0.5.8189"
 authors = [{ name = "Steven Siebert", email = "info@auracoredynamics.com" }]
 description = "Windows CPU backend for AuraRouter"
 readme = "README.md"
 requires-python = ">=3.12"
+dependencies = ["aurarouter>=0.7.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
