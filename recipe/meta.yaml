@@ -21,6 +21,7 @@ requirements:
     - wheel
   run:
     - python >=3.12
+    - aurarouter >=0.7.0
 
 test:
   imports:
