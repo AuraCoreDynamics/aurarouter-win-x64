@@ -15,13 +15,28 @@ jobs:
 
       - uses: conda-incubator/setup-miniconda@v3
         with:
+          auto-update-conda: true
+          channels: conda-forge
+          channel-priority: strict
           auto-activate-base: true
           python-version: "3.12"
 
       - name: Install conda-build
-        shell: bash -l {0}
-        run: conda install -n base -y conda-build
+        shell: bash -el {0}
+        run: conda install -n base -y -c conda-forge conda-build
 
-      - name: Build conda package
-        shell: bash -l {0}
-        run: conda run -n base conda-build recipe --no-anaconda-upload
+      - name: Bootstrap local aurarouter channel and build conda package
+        shell: bash -el {0}
+        run: |
+          mkdir -p conda-bld
+          git clone --depth 1 https://github.com/AuraCoreDynamics/aurarouter.git /tmp/aurarouter
+          conda run -n base conda-build /tmp/aurarouter/recipe \
+            --no-test \
+            --output-folder conda-bld \
+            -c conda-forge \
+            --no-anaconda-upload
+          conda run -n base conda-build recipe \
+            --output-folder conda-bld \
+            -c "file://$(pwd)/conda-bld" \
+            -c conda-forge \
+            --no-anaconda-upload
