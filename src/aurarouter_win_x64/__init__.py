@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from aurarouter.backend_runtime import (
+from .payload import (
+    PACKAGE_NAME,
     get_backend_bin_dir,
     setup_backend_runtime_environment,
 )
 
-PACKAGE_NAME = "aurarouter-win-x64"
+__all__ = ["PACKAGE_NAME", "get_bin_dir", "setup_runtime_environment"]
 
 
 def get_bin_dir() -> Path:

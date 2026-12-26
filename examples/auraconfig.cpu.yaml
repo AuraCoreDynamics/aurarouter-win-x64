@@ -1,0 +1,29 @@
+system:
+  log_level: INFO
+  default_timeout: 120.0
+  active_analyzer: aurarouter-default
+
+models:
+  local_win_x64_cpu:
+    provider: llamacpp
+    backend: aurarouter-win-x64
+    model_path: "${AURAROUTER_TEST_GGUF}"
+    hosting_tier: on-prem
+    cost_per_1m_input: 0.0
+    cost_per_1m_output: 0.0
+    parameters:
+      n_ctx: 2048
+      n_gpu_layers: 0
+      n_batch: 512
+      temperature: 0.1
+      n_predict: 96
+
+roles:
+  router:
+    - local_win_x64_cpu
+  coding:
+    - local_win_x64_cpu
+  reasoning:
+    - local_win_x64_cpu
+  reviewer:
+    - local_win_x64_cpu

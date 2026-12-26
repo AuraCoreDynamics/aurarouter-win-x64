@@ -1,42 +1,27 @@
 name: Build Conda Package
 
 on:
-  release:
-    types: [published]
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
   workflow_dispatch:
 
 jobs:
-  build-conda:
-    name: Build noarch conda package
+  conda-build:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Miniconda
-        uses: conda-incubator/setup-miniconda@v3
+      - uses: conda-incubator/setup-miniconda@v3
         with:
-          auto-update-conda: true
-          channels: conda-forge
-          channel-priority: strict
-          activate-environment: build-env
+          auto-activate-base: true
           python-version: "3.12"
 
       - name: Install conda-build
-        shell: bash -el {0}
-        run: conda install -y conda-build
+        shell: bash -l {0}
+        run: conda install -n base -y conda-build
 
       - name: Build conda package
-        shell: bash -el {0}
-        run: |
-          mkdir -p conda-bld
-          conda build recipe \
-            --output-folder conda-bld \
-            -c conda-forge
-
-      - name: Upload conda package artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: aurarouter-win-x64-conda-noarch
-          path: conda-bld/noarch/*.conda
-
+        shell: bash -l {0}
+        run: conda run -n base conda-build recipe --no-anaconda-upload
